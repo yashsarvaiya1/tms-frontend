@@ -9,7 +9,8 @@ import {
   Users, 
   UserCheck, 
   Receipt,
-  Menu
+  Menu,
+  Layers
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -21,6 +22,7 @@ const navigation = [
   { name: 'Fees', href: '/fees', icon: DollarSign },
   { name: 'Students', href: '/students', icon: Users },
   { name: 'Active Students', href: '/active-students', icon: UserCheck },
+  { name: 'Batches', href: '/batch', icon: Layers },
   { name: 'Payments', href: '/payments', icon: Receipt },
 ];
 
@@ -76,12 +78,12 @@ export default function Navbar() {
               <span className="sr-only">Toggle menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] sm:w-[320px]">
+          <SheetContent side="left" className="w-72 sm:w-80">
             <VisuallyHidden>
               <SheetTitle>Navigation Menu</SheetTitle>
               <SheetDescription>Main navigation menu for the application</SheetDescription>
             </VisuallyHidden>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between m-4">
               <div className="flex items-center gap-2 font-bold text-lg">
                 <LayoutDashboard className="h-5 w-5 text-primary" />
                 <span>TMS</span>

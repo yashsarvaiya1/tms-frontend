@@ -15,15 +15,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function FeesComponent() {
   const [search, setSearch] = useState('');
-  const [medium, setMedium] = useState<string>('');
+  const [medium, setMedium] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
   
   const { data, isLoading } = useFees({ 
     search: search || undefined, 
-    medium: medium || undefined,
+    medium: medium !== 'all' ? medium : undefined,
     ordering: 'medium,order'
   });
-  
+
   const deleteMutation = useDeleteFee();
   const { isDialogOpen, setIsDialogOpen, selectedFee, setSelectedFee } = useFeeStore();
 
@@ -52,7 +52,7 @@ export default function FeesComponent() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-[400px] w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -80,9 +80,10 @@ export default function FeesComponent() {
             className="pl-9"
           />
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-2">
+          {/* Medium Filter */}
           <Select value={medium} onValueChange={setMedium}>
-            <SelectTrigger className="flex-1 sm:w-[180px]">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Filter by medium" />
             </SelectTrigger>
             <SelectContent>
@@ -100,16 +101,16 @@ export default function FeesComponent() {
             <Button
               variant={viewMode === 'card' ? 'default' : 'ghost'}
               size="icon"
-              onClick={() => setViewMode('card')}
               className="h-8 w-8"
+              onClick={() => setViewMode('card')}
             >
               <Grid3x3 className="h-4 w-4" />
             </Button>
             <Button
               variant={viewMode === 'table' ? 'default' : 'ghost'}
               size="icon"
-              onClick={() => setViewMode('table')}
               className="h-8 w-8"
+              onClick={() => setViewMode('table')}
             >
               <Table2 className="h-4 w-4" />
             </Button>
@@ -125,7 +126,7 @@ export default function FeesComponent() {
       />
 
       <Dialog open={isDialogOpen} onOpenChange={handleCloseDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-96 overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedFee ? 'Edit Fee' : 'Add New Fee'}</DialogTitle>
           </DialogHeader>

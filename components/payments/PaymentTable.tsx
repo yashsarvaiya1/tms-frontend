@@ -1,3 +1,5 @@
+"use client";
+
 import { RecordPayment } from '@/models/payment';
 import {
   Table,

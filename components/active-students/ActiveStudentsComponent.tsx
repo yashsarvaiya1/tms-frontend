@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useActiveStudents, useUpdateActiveStudent, useDeleteActiveStudent } from '@/hooks/useActiveStudents';
+import { useBatches } from '@/hooks/useBatches';
 import { useActiveStudentStore } from '@/stores/activeStudentStore';
 import ActiveStudentTable from './ActiveStudentTable';
 import ActiveStudentForm from './ActiveStudentForm';
@@ -17,9 +18,12 @@ import { Card, CardHeader, CardDescription, CardTitle } from '@/components/ui/ca
 
 export default function ActiveStudentsComponent() {
   const [search, setSearch] = useState('');
-  const [feeStatus, setFeeStatus] = useState<string>('');
+  const [feeStatus, setFeeStatus] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('all');
+  const [selectedBatchId, setSelectedBatchId] = useState<string>('all');
   const [reactivatingStudent, setReactivatingStudent] = useState<any>(null);
+
+  const { data: batchesData } = useBatches();
   
   const getParams = () => {
     const params: any = { 
@@ -33,8 +37,12 @@ export default function ActiveStudentsComponent() {
       params.is_active = false;
     }
     
-    if (feeStatus && feeStatus !== 'all') {
+    if (feeStatus !== 'all') {
       params.fee_status = feeStatus;
+    }
+
+    if (selectedBatchId !== 'all') {
+      params.batch = selectedBatchId;
     }
     
     return params;
@@ -128,7 +136,7 @@ export default function ActiveStudentsComponent() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-[400px] w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -203,16 +211,40 @@ export default function ActiveStudentsComponent() {
             className="pl-9"
           />
         </div>
-        <Select value={feeStatus} onValueChange={setFeeStatus}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="DUE">Due</SelectItem>
-            <SelectItem value="COMPLETED">Completed</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          {/* Fee Status Filter */}
+          <Select value={feeStatus} onValueChange={setFeeStatus}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="DUE">Due</SelectItem>
+              <SelectItem value="COMPLETED">Completed</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Batch Filter */}
+          <Select value={selectedBatchId} onValueChange={setSelectedBatchId}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="All Batches" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Batches</SelectItem>
+              {batchesData?.results && batchesData.results.length > 0 ? (
+                batchesData.results.map((batch) => (
+                  <SelectItem key={batch.id} value={batch.id}>
+                    {batch.name}
+                  </SelectItem>
+                ))
+              ) : (
+                <SelectItem value="no-batches" disabled>
+                  No batches available
+                </SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <ActiveStudentTable

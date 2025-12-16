@@ -3,7 +3,7 @@ import { activeStudentService } from '@/services/activeStudentService';
 import { CreateActiveStudentDto, UpdateActiveStudentDto } from '@/models/activeStudent';
 import { toast } from 'sonner';
 
-export const useActiveStudents = (params?: { fee_status?: string; is_active?: boolean; search?: string; ordering?: string }) => {
+export const useActiveStudents = (params?: { fee_status?: string; is_active?: boolean; batch?: string; search?: string; ordering?: string }) => {
   return useQuery({
     queryKey: ['activeStudents', params],
     queryFn: () => activeStudentService.getAll(params),
@@ -25,6 +25,7 @@ export const useCreateActiveStudent = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activeStudents'] });
       queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['dueReminders'] });
       toast.success('Student enrolled successfully!');
     },
     onError: (error: any) => {
@@ -40,6 +41,7 @@ export const useUpdateActiveStudent = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activeStudents'] });
       queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['dueReminders'] });
       toast.success('Enrollment updated successfully!');
     },
     onError: () => {
@@ -55,6 +57,7 @@ export const useDeleteActiveStudent = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activeStudents'] });
       queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['dueReminders'] });
       toast.success('Enrollment deleted successfully!');
     },
     onError: () => {
@@ -63,16 +66,30 @@ export const useDeleteActiveStudent = () => {
   });
 };
 
-export const useDueStudents = () => {
+export const useDueStudents = (batchId?: string) => {
   return useQuery({
-    queryKey: ['dueStudents'],
-    queryFn: () => activeStudentService.getDueStudents(),
+    queryKey: ['dueStudents', batchId],
+    queryFn: () => activeStudentService.getDueStudents(batchId),
   });
 };
 
-export const useStudentsWithAdvance = () => {
+export const useDueTodayStudents = (batchId?: string) => {
   return useQuery({
-    queryKey: ['studentsWithAdvance'],
-    queryFn: () => activeStudentService.getWithAdvance(),
+    queryKey: ['dueTodayStudents', batchId],
+    queryFn: () => activeStudentService.getDueTodayStudents(batchId),
+  });
+};
+
+export const useDueReminders = (batchId?: string) => {
+  return useQuery({
+    queryKey: ['dueReminders', batchId],
+    queryFn: () => activeStudentService.getDueReminders(batchId),
+  });
+};
+
+export const useStudentsWithAdvance = (batchId?: string) => {
+  return useQuery({
+    queryKey: ['studentsWithAdvance', batchId],
+    queryFn: () => activeStudentService.getWithAdvance(batchId),
   });
 };

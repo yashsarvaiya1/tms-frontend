@@ -2,7 +2,7 @@ import axiosInstance from '@/lib/axios';
 import { ActiveStudent, CreateActiveStudentDto, UpdateActiveStudentDto } from '@/models/activeStudent';
 
 export const activeStudentService = {
-  getAll: async (params?: { fee_status?: string; is_active?: boolean; search?: string; ordering?: string }) => {
+  getAll: async (params?: { fee_status?: string; is_active?: boolean; batch?: string; search?: string; ordering?: string }) => {
     const { data } = await axiosInstance.get<{ results: ActiveStudent[]; count: number }>('/active-students/', { params });
     return data;
   },
@@ -26,13 +26,27 @@ export const activeStudentService = {
     await axiosInstance.delete(`/active-students/${id}/`);
   },
 
-  getDueStudents: async () => {
-    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/due_students/');
+  getDueStudents: async (batchId?: string) => {
+    const params = batchId ? { batch_id: batchId } : undefined;
+    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/due_students/', { params });
     return data;
   },
 
-  getWithAdvance: async () => {
-    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/with_advance/');
+  getDueTodayStudents: async (batchId?: string) => {
+    const params = batchId ? { batch_id: batchId } : undefined;
+    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/due_today_students/', { params });
+    return data;
+  },
+
+  getDueReminders: async (batchId?: string) => {
+    const params = batchId ? { batch_id: batchId } : undefined;
+    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/due_reminders/', { params });
+    return data;
+  },
+
+  getWithAdvance: async (batchId?: string) => {
+    const params = batchId ? { batch_id: batchId } : undefined;
+    const { data } = await axiosInstance.get<ActiveStudent[]>('/active-students/with_advance/', { params });
     return data;
   },
 };

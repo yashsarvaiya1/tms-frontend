@@ -1,18 +1,37 @@
 "use client";
 
+import { useState, useMemo } from 'react';
 import StatsCard from './StatsCard';
 import RecentPayments from './RecentPayments';
-import { useActiveStudents } from '@/hooks/useActiveStudents';
+import DueRemindersMetrics from './DueRemindersMetrics';
+import CollectionChart from './CollectionChart';
+import { useActiveStudents, useDueReminders } from '@/hooks/useActiveStudents';
+import { useBatches } from '@/hooks/useBatches';
 import { usePayments } from '@/hooks/usePayments';
 import { DollarSign, Users, UserCheck, TrendingUp, TrendingDown, Calendar, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useMemo } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function DashboardComponent() {
-  const { data: activeStudentsData, isLoading: loadingActive } = useActiveStudents({ is_active: true });
+  const [selectedBatchId, setSelectedBatchId] = useState<string>('all');
+
+  // Fetch batches for filter
+  const { data: batchesData } = useBatches();
+
+  // Fetch data with batch filter
+  const getParams = () => {
+    const params: any = { is_active: true };
+    if (selectedBatchId && selectedBatchId !== 'all') {
+      params.batch = selectedBatchId;
+    }
+    return params;
+  };
+
+  const { data: activeStudentsData, isLoading: loadingActive } = useActiveStudents(getParams());
   const { data: allStudentsData } = useActiveStudents();
   const { data: paymentsData, isLoading: loadingPayments } = usePayments({ ordering: '-created_at' });
+  const { data: dueRemindersData } = useDueReminders(selectedBatchId !== 'all' ? selectedBatchId : undefined);
 
   // Calculate insights
   const insights = useMemo(() => {
@@ -79,10 +98,26 @@ export default function DashboardComponent() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm sm:text-base text-muted-foreground">Overview of your tuition management</p>
+      {/* Header with Batch Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">Overview of your tuition management</p>
+        </div>
+        
+        <Select value={selectedBatchId} onValueChange={setSelectedBatchId}>
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Batches</SelectItem>
+            {batchesData?.results.map((batch) => (
+              <SelectItem key={batch.id} value={batch.id}>
+                {batch.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Primary Stats - 2x2 on mobile, 4 columns on desktop */}
@@ -163,6 +198,12 @@ export default function DashboardComponent() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
+        <CollectionChart selectedBatchId={selectedBatchId} />
+        <DueRemindersMetrics reminders={dueRemindersData || []} />
       </div>
 
       {/* Quick Stats - 2x2 grid on mobile */}

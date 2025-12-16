@@ -2,6 +2,7 @@
 
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useCreateStudent, useUpdateStudent } from '@/hooks/useStudents';
+import { useBatches } from '@/hooks/useBatches';
 import { Student, Contact } from '@/models/student';
 import { MEDIUM_OPTIONS } from '@/models/fee';
 import { Button } from '@/components/ui/button';

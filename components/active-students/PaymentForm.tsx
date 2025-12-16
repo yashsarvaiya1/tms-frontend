@@ -52,7 +52,7 @@ export default function PaymentForm({ activeStudent, onSuccess }: PaymentFormPro
       transaction_date: data.transaction_date,
       amount: data.amount,
       months: data.months,
-      note: data.note,
+      note: data.note || undefined,
     }, { onSuccess });
   };
 
@@ -112,7 +112,7 @@ export default function PaymentForm({ activeStudent, onSuccess }: PaymentFormPro
             {...register('months', { 
               required: 'Months is required',
               valueAsNumber: true,
-              min: 1
+              min: { value: 1, message: 'Minimum 1 month required' }
             })}
           />
           {errors.months && (
@@ -128,25 +128,31 @@ export default function PaymentForm({ activeStudent, onSuccess }: PaymentFormPro
           <Textarea
             id="note"
             placeholder="Add any notes about this payment..."
+            className="resize-none"
+            rows={3}
             {...register('note')}
           />
         </div>
 
-        <div className="p-4 bg-blue-50 rounded-lg">
+        <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
           <div className="flex justify-between items-center">
             <span className="text-sm font-medium">Projected Balance:</span>
             <Badge variant={projectedBalance < 0 ? 'destructive' : 'default'}>
               ₹{projectedBalance.toFixed(0)}
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-2">
             After processing this payment
           </p>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <Button type="submit" disabled={processMutation.isPending}>
-            Process Payment
+        <div className="flex justify-end gap-2 pt-2">
+          <Button 
+            type="submit" 
+            disabled={processMutation.isPending}
+            className="w-full sm:w-auto"
+          >
+            {processMutation.isPending ? 'Processing...' : 'Process Payment'}
           </Button>
         </div>
       </form>

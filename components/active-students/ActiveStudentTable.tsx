@@ -1,3 +1,5 @@
+"use client";
+
 import { ActiveStudent } from '@/models/activeStudent';
 import {
   Table,
@@ -71,6 +73,11 @@ export default function ActiveStudentTable({
                       </Badge>
                     )}
                   </div>
+                  {activeStudent.batch_name && (
+                    <Badge variant="outline" className="text-xs">
+                      {activeStudent.batch_name}
+                    </Badge>
+                  )}
                   <div className="flex items-center gap-2">
                     {getStatusBadge(activeStudent.fee_status)}
                     {activeStudent.is_active ? (
@@ -154,6 +161,7 @@ export default function ActiveStudentTable({
           <TableHeader>
             <TableRow>
               <TableHead>Student</TableHead>
+              <TableHead>Batch</TableHead>
               <TableHead>Fee Amount</TableHead>
               <TableHead>Balance</TableHead>
               <TableHead>Status</TableHead>
@@ -171,6 +179,15 @@ export default function ActiveStudentTable({
                     <Badge variant="outline" className="ml-2 text-xs bg-orange-50 dark:bg-orange-950">
                       Inactive
                     </Badge>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {activeStudent.batch_name ? (
+                    <Badge variant="outline" className="text-xs">
+                      {activeStudent.batch_name}
+                    </Badge>
+                  ) : (
+                    <span className="text-muted-foreground text-sm">—</span>
                   )}
                 </TableCell>
                 <TableCell>₹{activeStudent.fee_amount}</TableCell>
@@ -195,7 +212,7 @@ export default function ActiveStudentTable({
                       size="icon"
                       onClick={() => onReactivate(activeStudent)}
                       title="Reactivate Student"
-                      className="hover:bg-orange-50"
+                      className="hover:bg-orange-50 dark:hover:bg-orange-950"
                     >
                       <PowerOff className="h-4 w-4 text-orange-600" />
                     </Button>

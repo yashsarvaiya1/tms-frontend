@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { usePayments } from '@/hooks/usePayments';
+import { useBatches } from '@/hooks/useBatches';
 import PaymentTable from './PaymentTable';
-import { Search, Receipt, TrendingUp } from 'lucide-react';
+import { Search, Receipt } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useMemo } from 'react';
 
 export default function PaymentsComponent() {
   const [search, setSearch] = useState('');
+  const [selectedBatchId, setSelectedBatchId] = useState<string>('all');
+
+  const { data: batchesData } = useBatches();
   
   const { data, isLoading } = usePayments({ 
     search: search || undefined,
@@ -36,21 +40,37 @@ export default function PaymentsComponent() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-[400px] w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Payment Records</h1>
-        <p className="text-sm sm:text-base text-muted-foreground">View all payment transactions and history</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Payment Records</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">View all payment transactions and history</p>
+        </div>
+        
+        <Select value={selectedBatchId} onValueChange={setSelectedBatchId}>
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Batches</SelectItem>
+            {batchesData?.results.map((batch) => (
+              <SelectItem key={batch.id} value={batch.id}>
+                {batch.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Summary Stats */}
       {stats && (
-        <div className="grid gap-3 sm:gap-4 grid-cols-3">
+        <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="text-xs">Total Records</CardDescription>

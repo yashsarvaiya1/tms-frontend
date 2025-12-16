@@ -1,29 +1,37 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useStudents, useDeleteStudent, useIncrementStandards } from '@/hooks/useStudents';
 import { useStudentStore } from '@/stores/studentStore';
 import StudentTable from './StudentTable';
 import StudentForm from './StudentForm';
 import { Button } from '@/components/ui/button';
-import { Plus, Search, ArrowUp, Users } from 'lucide-react';
+import { Plus, Search, ArrowUp } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MEDIUM_OPTIONS } from '@/models/fee';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useMemo } from 'react';
 
 export default function StudentsComponent() {
   const [search, setSearch] = useState('');
-  const [medium, setMedium] = useState<string>('');
+  const [medium, setMedium] = useState<string>('all');
   
-  const { data, isLoading } = useStudents({ 
-    search: search || undefined, 
-    medium: medium || undefined,
-    ordering: 'name'
-  });
+  const getParams = () => {
+    const params: any = {
+      search: search || undefined,
+      ordering: 'name'
+    };
+    
+    if (medium !== 'all') {
+      params.medium = medium;
+    }
+    
+    return params;
+  };
+
+  const { data, isLoading } = useStudents(getParams());
   
   const deleteMutation = useDeleteStudent();
   const incrementMutation = useIncrementStandards();
@@ -71,7 +79,7 @@ export default function StudentsComponent() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-[400px] w-full" />
+        <Skeleton className="h-96 w-full" />
       </div>
     );
   }
@@ -134,19 +142,22 @@ export default function StudentsComponent() {
             className="pl-9"
           />
         </div>
-        <Select value={medium} onValueChange={setMedium}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filter by medium" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Mediums</SelectItem>
-            {MEDIUM_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          {/* Medium Filter Only */}
+          <Select value={medium} onValueChange={setMedium}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="Filter by medium" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Mediums</SelectItem>
+              {MEDIUM_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <StudentTable
